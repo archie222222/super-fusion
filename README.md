@@ -13,6 +13,15 @@ merge half of a larger submittal tool, pulled out into its own thing.
 
 ![Super Fusion](docs/screenshot.png)
 
+## Download
+
+Grab the latest `SuperFusion.exe` from the [Releases page](../../releases/latest)
+— Windows only, no Python needed. Download and run.
+
+On first launch Windows may throw a SmartScreen warning ("Windows protected your
+PC") because the exe isn't code-signed. Click *More info → Run anyway*. If you'd
+rather not run a random binary, build it yourself or run from source below.
+
 ## What it does
 
 - Merge any number of PDFs into one file.
@@ -22,7 +31,7 @@ merge half of a larger submittal tool, pulled out into its own thing.
 - Drag PDFs straight in from File Explorer.
 - Save the whole arrangement as a `.sfusion` project and reopen it later.
 
-## Running it
+## Running from source
 
 Needs Python 3.10+ on Windows.
 
