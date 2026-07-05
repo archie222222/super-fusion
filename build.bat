@@ -33,6 +33,7 @@ echo  Building SuperFusion.exe ...
     --name "SuperFusion" ^
     --icon assets\icon.ico ^
     --add-data "assets\icon.ico;assets" ^
+    --add-data "assets\favicon.png;assets" ^
     --collect-data customtkinter ^
     --collect-data tkinterdnd2 ^
     --hidden-import tkinterdnd2 ^

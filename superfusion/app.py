@@ -2,6 +2,7 @@
 
 import json
 import queue
+import webbrowser
 import tkinter as tk
 from tkinter import filedialog, messagebox
 
@@ -91,8 +92,19 @@ class App(_Root):
         header.pack(fill="x")
         header.pack_propagate(False)
 
+        # Site mark — click it to open archieapa.com.
+        try:
+            from PIL import Image
+            img = Image.open(resource_path("favicon.png"))
+            self._logo = ctk.CTkImage(light_image=img, size=(40, 40))
+            logo = ctk.CTkLabel(header, image=self._logo, text="", cursor="hand2")
+            logo.pack(side="left", padx=(18, 0), pady=8)
+            logo.bind("<Button-1>", self._open_site)
+        except Exception:
+            pass
+
         title = ctk.CTkFrame(header, fg_color="transparent")
-        title.pack(side="left", padx=18, pady=8)
+        title.pack(side="left", padx=(12, 18), pady=8)
         ctk.CTkLabel(title, text="Super Fusion", text_color=theme.TEXT,
                      font=theme.font(21, "bold"), anchor="w").pack(anchor="w")
         ctk.CTkLabel(title, text="PDF MERGE UTILITY", text_color=theme.SUBTLE,
@@ -107,6 +119,9 @@ class App(_Root):
         self.run_btn.pack(side="right", padx=18, pady=13)
 
         ctk.CTkFrame(self, fg_color=theme.BORDER, height=1).pack(fill="x")
+
+    def _open_site(self, _event=None):
+        webbrowser.open("https://archieapa.com")
 
     def _build_main_area(self):
         # Vertical paned window: the file list on top, resizable log below.
