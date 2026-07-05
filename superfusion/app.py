@@ -37,7 +37,7 @@ class App(_Root):
         theme.setup(self)
         self.configure(fg_color=theme.PAGE_BG)
         try:
-            self.iconbitmap(resource_path("icon.ico"))
+            self.iconbitmap(resource_path("favicon.ico"))
         except Exception:
             pass
 

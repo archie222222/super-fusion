@@ -31,8 +31,8 @@ echo  Building SuperFusion.exe ...
     --onefile ^
     --windowed ^
     --name "SuperFusion" ^
-    --icon assets\icon.ico ^
-    --add-data "assets\icon.ico;assets" ^
+    --icon assets\favicon.ico ^
+    --add-data "assets\favicon.ico;assets" ^
     --add-data "assets\favicon.png;assets" ^
     --collect-data customtkinter ^
     --collect-data tkinterdnd2 ^
