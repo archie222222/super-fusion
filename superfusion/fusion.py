@@ -1,6 +1,7 @@
 """The actual merge: stitch PDFs together in order and write the outline."""
 
 import os
+import tempfile
 import unicodedata
 
 
@@ -23,6 +24,14 @@ def fuse(entries, output, cancel, log):
     Returns the number of bookmarks written, or None if it was cancelled.
     """
     import fitz
+    output = os.path.realpath(output)
+
+    def cancelled():
+        if cancel.is_set():
+            log("err", "  Cancelled — nothing was saved.")
+            return True
+        return False
+
     out_doc = fitz.open()
     try:
         toc = []
@@ -30,8 +39,7 @@ def fuse(entries, output, cancel, log):
         page_offset = 0
 
         for entry in entries:
-            if cancel.is_set():
-                log("err", "  Cancelled — nothing was saved.")
+            if cancelled():
                 return None
             # The outline can't skip levels, so only bookmarked ancestors count:
             # a child of an unticked or missing file moves up to the next one.
@@ -41,17 +49,20 @@ def fuse(entries, output, cancel, log):
             if not os.path.isfile(path):
                 log("err", f"  Not found: {path}")
                 continue
+            if os.path.exists(output) and os.path.samefile(path, output):
+                raise ValueError("The output is one of the input PDFs. Choose a different output file.")
             log("", f"  {entry['seq']}  {os.path.basename(path)}")
             if entry["bookmark"]:
                 title = clean_title(entry["title"])
                 log("", f"    bookmark: {title!r}")
                 parents.append(entry["level"])
                 toc.append([len(parents), title, page_offset + 1])
-            src = fitz.open(path)
-            out_doc.insert_pdf(src)
-            page_offset += len(src)
-            src.close()
+            with fitz.open(path) as src:
+                out_doc.insert_pdf(src)
+                page_offset += len(src)
 
+        if cancelled():
+            return None
         if toc:
             # Round-trip through memory before set_toc: a freshly opened doc
             # carries none of the encoding baggage the sources left behind.
@@ -60,7 +71,19 @@ def fuse(entries, output, cancel, log):
             out_doc = fitz.open("pdf", data)
             out_doc.set_toc(toc)
 
-        out_doc.save(output)
+        # Saving the last file can take a while. Keep the previous result in
+        # place until the new PDF is complete and the user still wants it.
+        with tempfile.NamedTemporaryFile(dir=os.path.dirname(output), suffix=".pdf",
+                                         delete=False) as tmp:
+            pending = tmp.name
+        try:
+            out_doc.save(pending)
+            if cancelled():
+                return None
+            os.replace(pending, output)
+        finally:
+            if os.path.exists(pending):
+                os.unlink(pending)
         return len(toc)
     finally:
         try:

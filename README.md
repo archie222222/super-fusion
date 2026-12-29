@@ -75,6 +75,8 @@ PyInstaller. Double-click it, or run it from a terminal.
 
 ## A couple of notes
 
+- Choose an output path separate from the input PDFs. A cancelled or failed
+  merge leaves the previous output in place.
 - Bookmarks land on the first page of each file. A source PDF's own internal
   bookmarks aren't carried over — the outline is the one you build here.
 - Some PDFs come out of certain exporters with odd unicode spaces in their
